@@ -143,6 +143,15 @@
     "system_info": "Состояние и диагностика"
   },
   "dashboard": {
+    "gateway": "Шлюз",
+    "active_accounts": "Активные аккаунты",
+    "account_quota": "Квоты аккаунтов",
+    "account": "Аккаунт",
+    "short_left": "Остаток за 5 ч",
+    "week_left": "Остаток за неделю",
+    "quota_source_panel": "Данные панели",
+    "quota_source_scheduler": "Фоновые данные планировщика",
+    "quota_resets": "Сброс {{time}}",
     "hero_verdict_good": "Всё стабильно",
     "hero_verdict_warning": "Небольшие сбои",
     "hero_verdict_critical": "Требует внимания",

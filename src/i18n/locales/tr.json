@@ -143,6 +143,15 @@
     "system_info": "Çalışma Zamanı ve Tanılama"
   },
   "dashboard": {
+    "gateway": "Ağ geçidi",
+    "active_accounts": "Etkin hesaplar",
+    "account_quota": "Hesap kotaları",
+    "account": "Hesap",
+    "short_left": "Kalan (5 sa.)",
+    "week_left": "Kalan (hafta)",
+    "quota_source_panel": "Panel okuması",
+    "quota_source_scheduler": "Zamanlayıcı arka plan okuması",
+    "quota_resets": "Sıfırlanma: {{time}}",
     "hero_verdict_good": "Tüm Sistemler Dengede",
     "hero_verdict_warning": "Küçük Dalgalanma",
     "hero_verdict_critical": "İlgi Gerekiyor",

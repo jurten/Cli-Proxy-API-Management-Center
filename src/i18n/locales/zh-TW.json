@@ -143,6 +143,15 @@
     "system_info": "運行與診斷資訊"
   },
   "dashboard": {
+    "gateway": "閘道",
+    "active_accounts": "使用中帳戶",
+    "account_quota": "帳戶配額",
+    "account": "帳戶",
+    "short_left": "5 小時剩餘",
+    "week_left": "本週剩餘",
+    "quota_source_panel": "面板讀數",
+    "quota_source_scheduler": "排程器背景讀數",
+    "quota_resets": "{{time}} 重設",
     "hero_verdict_good": "運行平穩",
     "hero_verdict_warning": "有少量失敗",
     "hero_verdict_critical": "失敗較多",

@@ -143,6 +143,15 @@
     "system_info": "Runtime & diagnostics"
   },
   "dashboard": {
+    "gateway": "Gateway",
+    "active_accounts": "Active accounts",
+    "account_quota": "Account quota",
+    "account": "Account",
+    "short_left": "5h left",
+    "week_left": "Week left",
+    "quota_source_panel": "Panel reading",
+    "quota_source_scheduler": "Scheduler background reading",
+    "quota_resets": "Resets {{time}}",
     "hero_verdict_good": "All systems steady",
     "hero_verdict_warning": "Minor turbulence",
     "hero_verdict_critical": "Needs attention",

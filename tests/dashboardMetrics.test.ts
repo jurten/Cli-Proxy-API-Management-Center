@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test';
+import { remaining } from '../src/features/dashboard/remaining';
 import { formatCompactNumber, formatPercent } from '../src/utils/format';
 import { getProviderKeyCounts } from '../src/features/dashboard/hooks/useDashboardOverview';
 import {
@@ -8,6 +9,27 @@ import {
   splitWindowMinutes,
   toneForSuccessRate,
 } from '../src/features/dashboard/utils';
+
+describe('dashboard quota', () => {
+  const quota = (id: string, usedPercent: number | null) => ({
+    status: 'success' as const,
+    windows: [{ id, usedPercent, resetAtMs: 200, label: '', resetLabel: '' }],
+  });
+
+  test('shows account balances for both providers, including exhausted windows', () => {
+    expect(remaining(quota('five-hour', 23.5), 5, 100)).toBe(76.5);
+    expect(remaining(quota('seven-day', 100), 168, 100)).toBe(0);
+    expect(remaining(quota('weekly', 0), 168, 100)).toBe(100);
+  });
+
+  test('suppresses scoped, missing, stale and expired readings', () => {
+    expect(remaining(quota('code-review-weekly', 10), 168, 100)).toBeNull();
+    expect(remaining(quota('seven-day-sonnet', 10), 168, 100)).toBeNull();
+    expect(remaining(quota('weekly', null), 168, 100)).toBeNull();
+    expect(remaining({ ...quota('seven-day', 25), stale: true }, 168, 100)).toBeNull();
+    expect(remaining(quota('five-hour', 20), 5, 200)).toBeNull();
+  });
+});
 
 describe('formatCompactNumber', () => {
   test('leaves values below one thousand alone', () => {

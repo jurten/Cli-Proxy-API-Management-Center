@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { authFilesApi } from '@/services/api';
 import { useAuthStore, useConfigStore, useModelsStore } from '@/stores';
 import { useApiKeyForModels } from '@/hooks/useApiKeysForModels';
@@ -32,7 +32,7 @@ const apiKeyFromCompositeKey = (compositeKey: string): string => {
   return separatorIndex < 0 ? '' : compositeKey.slice(separatorIndex + 1).trim();
 };
 
-const providerIdOfAuthFile = (file: AuthFileItem): string => {
+export const providerIdOfAuthFile = (file: AuthFileItem): string => {
   const candidate = String(file.type ?? file.provider ?? '')
     .trim()
     .toLowerCase();
@@ -130,20 +130,37 @@ export function useDashboardOverview() {
     enabled: connected,
   });
 
-  const [authSample, setAuthSample] = useState<{ files: AuthFileItem[]; sampledAt: number } | null>(
-    null
-  );
+  const request = useRef(0);
+  const [sample, setAuthSample] = useState<{
+    base: string;
+    files: AuthFileItem[];
+    sampledAt: number;
+  } | null>(null);
+  const [authError, setAuthError] = useState(false);
+  const authSample = connected && sample?.base === apiBase ? sample : null;
   const authFiles = authSample?.files ?? null;
 
   const loadAuthFiles = useCallback(async () => {
     if (!connected) return;
+    const id = ++request.current;
+    setAuthError(false);
     try {
       const response = await authFilesApi.list();
-      setAuthSample({ files: response.files, sampledAt: Date.now() });
+      if (id !== request.current) return;
+      setAuthSample({ base: apiBase, files: response.files, sampledAt: Date.now() });
     } catch {
+      if (id !== request.current) return;
       setAuthSample(null);
+      setAuthError(true);
     }
-  }, [connected]);
+  }, [connected, apiBase]);
+
+  useEffect(() => {
+    setAuthSample(null);
+    return () => {
+      request.current += 1;
+    };
+  }, [connected, apiBase]);
 
   const loadModels = useCallback(async () => {
     if (!connected || !apiBase) return;
@@ -298,6 +315,8 @@ export function useDashboardOverview() {
     traffic,
     providers,
     credentials,
+    authFiles,
+    authError,
     refresh,
   };
 }

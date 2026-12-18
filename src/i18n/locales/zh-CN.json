@@ -143,6 +143,15 @@
     "system_info": "运行与诊断信息"
   },
   "dashboard": {
+    "gateway": "网关",
+    "active_accounts": "活跃账户",
+    "account_quota": "账户额度",
+    "account": "账户",
+    "short_left": "5 小时剩余",
+    "week_left": "本周剩余",
+    "quota_source_panel": "面板读数",
+    "quota_source_scheduler": "调度器后台读数",
+    "quota_resets": "{{time}} 重置",
     "hero_verdict_good": "运行平稳",
     "hero_verdict_warning": "有少量失败",
     "hero_verdict_critical": "失败较多",

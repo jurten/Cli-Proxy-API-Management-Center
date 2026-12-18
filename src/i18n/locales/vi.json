@@ -143,6 +143,15 @@
     "system_info": "Runtime & chẩn đoán"
   },
   "dashboard": {
+    "gateway": "Cổng kết nối",
+    "active_accounts": "Tài khoản hoạt động",
+    "account_quota": "Hạn mức tài khoản",
+    "account": "Tài khoản",
+    "short_left": "Còn lại (5 giờ)",
+    "week_left": "Còn lại (tuần)",
+    "quota_source_panel": "Số liệu của bảng điều khiển",
+    "quota_source_scheduler": "Số liệu nền của bộ lập lịch",
+    "quota_resets": "Đặt lại lúc {{time}}",
     "hero_verdict_good": "Mọi hệ thống ổn định",
     "hero_verdict_warning": "Có chút trục trặc nhỏ",
     "hero_verdict_critical": "Cần chú ý",

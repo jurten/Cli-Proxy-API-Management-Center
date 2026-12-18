@@ -143,6 +143,15 @@
     "system_info": "런타임 및 진단"
   },
   "dashboard": {
+    "gateway": "게이트웨이",
+    "active_accounts": "활성 계정",
+    "account_quota": "계정 할당량",
+    "account": "계정",
+    "short_left": "5시간 잔여량",
+    "week_left": "주간 잔여량",
+    "quota_source_panel": "패널 조회값",
+    "quota_source_scheduler": "스케줄러 백그라운드 조회값",
+    "quota_resets": "{{time}}에 초기화",
     "hero_verdict_good": "모든 시스템 정상",
     "hero_verdict_warning": "다소 불안정",
     "hero_verdict_critical": "주의 필요",
