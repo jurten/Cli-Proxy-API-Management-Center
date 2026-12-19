@@ -2096,7 +2096,9 @@
     "toggle_collapse": "Collapse sidebar",
     "expand": "Expand",
     "collapse": "Collapse",
-    "auth_files_count": "Authentication files: {{count}}"
+    "auth_files_count": "Authentication files: {{count}}",
+    "resize": "Resize sidebar",
+    "resize_hint": "Drag to resize, double-click to reset"
   },
   "footer": {
     "api_version": "CLI Proxy API Version",

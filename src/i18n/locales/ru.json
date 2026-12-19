@@ -2110,7 +2110,9 @@
     "toggle_collapse": "Свернуть боковую панель",
     "expand": "Развернуть",
     "collapse": "Свернуть",
-    "auth_files_count": "Файлов аутентификации: {{count}}"
+    "auth_files_count": "Файлов аутентификации: {{count}}",
+    "resize": "Изменить ширину боковой панели",
+    "resize_hint": "Перетащите для изменения, дважды щёлкните для сброса"
   },
   "footer": {
     "api_version": "Версия CLI Proxy API",

@@ -8,6 +8,7 @@ import {
   useMemo,
   useRef,
   useState,
+  type CSSProperties,
   type MouseEvent as ReactMouseEvent,
   type SyntheticEvent,
 } from 'react';
@@ -58,6 +59,13 @@ import { triggerHeaderRefresh } from '@/hooks/useHeaderRefresh';
 import { LANGUAGE_LABEL_KEYS, LANGUAGE_ORDER } from '@/utils/constants';
 import { isSupportedLanguage } from '@/utils/language';
 import { getSidebarShortcutLabel, isSidebarToggleShortcut } from '@/utils/sidebarShortcut';
+import {
+  SIDEBAR_WIDTH_STORAGE_KEY,
+  clampSidebarWidth,
+  parseStoredSidebarWidth,
+} from '@/utils/sidebarWidth';
+import { optionalLocalStorage } from '@/services/storage/optionalLocalStorage';
+import { SidebarResizeHandle } from './SidebarResizeHandle';
 import type { Theme } from '@/types';
 
 const sidebarIcons: Record<string, ReactNode> = {
@@ -336,6 +344,13 @@ export function MainLayout() {
 
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [sidebarWidth, setSidebarWidth] = useState(() =>
+    clampSidebarWidth(
+      parseStoredSidebarWidth(optionalLocalStorage.getItem(SIDEBAR_WIDTH_STORAGE_KEY)),
+      typeof window === 'undefined' ? Number.POSITIVE_INFINITY : window.innerWidth
+    )
+  );
+  const [sidebarResizing, setSidebarResizing] = useState(false);
   const [authFilesCount, setAuthFilesCount] = useState<number | null>(null);
   const [railTooltip, setRailTooltip] = useState<{
     targetID: string;
@@ -857,6 +872,26 @@ export function MainLayout() {
 
   const shortcutText = getSidebarShortcutLabel(isMac);
 
+  // Keep the dragged width valid when the window shrinks below sidebar + main content minimums.
+  useEffect(() => {
+    const handleResize = () =>
+      setSidebarWidth((prev) => clampSidebarWidth(prev, window.innerWidth));
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
+
+  const persistSidebarWidth = useCallback((width: number) => {
+    optionalLocalStorage.setItem(SIDEBAR_WIDTH_STORAGE_KEY, String(width));
+  }, []);
+
+  const handleSidebarCollapsedChange = useCallback(
+    (collapsed: boolean) => {
+      hideRailTooltip();
+      setSidebarCollapsed(collapsed);
+    },
+    [hideRailTooltip]
+  );
+
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
       if (isSidebarToggleShortcut(event)) {
@@ -1005,8 +1040,9 @@ export function MainLayout() {
   return (
     <div
       className={`app-shell ${sidebarCollapsed ? 'sidebar-is-collapsed' : ''} ${
-        arrivingFromLogin ? 'app-shell--arriving' : ''
-      }`}
+        sidebarResizing ? 'sidebar-is-resizing' : ''
+      } ${arrivingFromLogin ? 'app-shell--arriving' : ''}`}
+      style={{ '--sidebar-user-width': `${sidebarWidth}px` } as CSSProperties}
     >
       <header className="main-header" ref={headerRef}>
         <button
@@ -1204,6 +1240,15 @@ export function MainLayout() {
             ))}
           </div>
         </aside>
+
+        <SidebarResizeHandle
+          width={sidebarWidth}
+          collapsed={sidebarCollapsed}
+          onResize={setSidebarWidth}
+          onResizeEnd={persistSidebarWidth}
+          onCollapsedChange={handleSidebarCollapsedChange}
+          onDraggingChange={setSidebarResizing}
+        />
 
         {railTooltip && (
           <div

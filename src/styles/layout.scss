@@ -3,7 +3,9 @@
 :root {
   --header-height: 80px;
   --shell-gutter: 24px;
-  --sidebar-panel-width: 216px;
+  --sidebar-panel-width: 256px;
+  --stage-inset: 8px;
+  --stage-radius: 12px;
   --sidebar-collapsed-width: 60px;
   --sidebar-active-width: var(--sidebar-panel-width);
   --sidebar-gap: 0px;
@@ -11,6 +13,8 @@
 }
 
 .app-shell {
+  // --sidebar-user-width is the persisted drag width set inline by MainLayout.
+  --sidebar-panel-width: var(--sidebar-user-width, 256px);
   --sidebar-active-width: var(--sidebar-panel-width);
 
   position: relative;
@@ -26,6 +30,18 @@
 
   &.sidebar-is-collapsed {
     --sidebar-active-width: var(--sidebar-collapsed-width);
+  }
+
+  // Width follows the pointer 1:1 while dragging; animating it would lag behind.
+  &.sidebar-is-resizing {
+    cursor: col-resize;
+    user-select: none;
+
+    .sidebar,
+    .sidebar-resize-handle,
+    .main-header .sidebar-toggle-floating {
+      transition: none;
+    }
   }
 
   @media (max-width: $breakpoint-mobile) {
@@ -330,6 +346,7 @@
   height: 100vh;
   padding: 0;
   overflow: hidden;
+  background: var(--sidebar-bg, var(--bg-primary));
 
   @supports (height: 100dvh) {
     height: 100dvh;
@@ -362,7 +379,6 @@
   overflow-y: auto;
   background: var(--sidebar-bg, var(--bg-primary));
   border: 0;
-  border-right: 1px solid color-mix(in srgb, var(--border-color) 78%, transparent);
   border-radius: 0;
   box-shadow: none;
   scrollbar-width: none;
@@ -728,17 +744,54 @@
   }
 }
 
+.sidebar-resize-handle {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(var(--sidebar-active-width) - 8px);
+  z-index: $z-dropdown;
+  width: 16px;
+  cursor: col-resize;
+  touch-action: none;
+  outline: none;
+  transition: left $transition-normal;
+
+  &::after {
+    content: '';
+    position: absolute;
+    top: var(--stage-inset);
+    bottom: var(--stage-inset);
+    left: 50%;
+    width: 2px;
+    border-radius: 1px;
+    background: transparent;
+    transform: translateX(-50%);
+    transition: background $transition-fast;
+  }
+
+  &:hover::after,
+  &:focus-visible::after,
+  .sidebar-is-resizing &::after {
+    background: color-mix(in srgb, var(--text-secondary) 45%, transparent);
+  }
+}
+
 .content {
   flex: 1;
   display: flex;
   flex-direction: column;
   min-width: 0;
-  height: 100vh;
+  height: calc(100vh - var(--stage-inset) * 2);
+  margin: var(--stage-inset) var(--stage-inset) var(--stage-inset) 0;
   overflow-y: auto;
   scrollbar-gutter: stable;
+  background: var(--bg-secondary);
+  border: 1px solid color-mix(in srgb, var(--border-color) 70%, transparent);
+  border-radius: var(--stage-radius);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.05);
 
   @supports (height: 100dvh) {
-    height: 100dvh;
+    height: calc(100dvh - var(--stage-inset) * 2);
   }
 
   &.content-logs {
@@ -791,6 +844,14 @@
     --shell-gutter: 12px;
     --sidebar-panel-width: min(280px, calc(100vw - 24px));
     --floating-control-size: 36px;
+  }
+
+  .app-shell {
+    --sidebar-panel-width: min(280px, calc(100vw - 24px));
+  }
+
+  .sidebar-resize-handle {
+    display: none;
   }
 
   .nav-tooltip {
@@ -922,8 +983,12 @@
   .content {
     height: auto;
     min-height: 100vh;
+    margin: 0;
     overflow: visible;
     overflow-y: auto;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
 
     &.content-logs {
       height: 100dvh;

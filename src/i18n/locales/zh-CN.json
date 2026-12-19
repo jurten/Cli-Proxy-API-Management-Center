@@ -2089,7 +2089,9 @@
     "toggle_collapse": "收起侧边栏",
     "expand": "展开",
     "collapse": "收起",
-    "auth_files_count": "认证文件：{{count}} 个"
+    "auth_files_count": "认证文件：{{count}} 个",
+    "resize": "调整侧边栏宽度",
+    "resize_hint": "拖动调整宽度，双击恢复默认"
   },
   "footer": {
     "api_version": "CLI Proxy API 版本",

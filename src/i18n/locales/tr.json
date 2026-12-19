@@ -2096,7 +2096,9 @@
     "toggle_collapse": "Kenar Çubuğunu Daralt",
     "expand": "Genişlet",
     "collapse": "Daralt",
-    "auth_files_count": "Kimlik Doğrulama Dosyaları: {{count}}"
+    "auth_files_count": "Kimlik Doğrulama Dosyaları: {{count}}",
+    "resize": "Kenar çubuğunu yeniden boyutlandır",
+    "resize_hint": "Boyutlandırmak için sürükleyin, sıfırlamak için çift tıklayın"
   },
   "footer": {
     "api_version": "CLIProxyAPI Sürümü",

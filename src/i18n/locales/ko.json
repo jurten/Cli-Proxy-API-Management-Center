@@ -2096,7 +2096,9 @@
     "toggle_collapse": "사이드바 접기",
     "expand": "펼치기",
     "collapse": "접기",
-    "auth_files_count": "인증 파일: {{count}}개"
+    "auth_files_count": "인증 파일: {{count}}개",
+    "resize": "사이드바 크기 조정",
+    "resize_hint": "드래그하여 크기 조정, 두 번 클릭하여 초기화"
   },
   "footer": {
     "api_version": "CLI Proxy API 버전",

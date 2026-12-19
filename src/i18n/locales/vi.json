@@ -2041,7 +2041,9 @@
     "toggle_collapse": "Thu gọn thanh bên",
     "expand": "Mở rộng",
     "collapse": "Thu gọn",
-    "auth_files_count": "File xác thực: {{count}}"
+    "auth_files_count": "File xác thực: {{count}}",
+    "resize": "Đổi kích thước thanh bên",
+    "resize_hint": "Kéo để đổi kích thước, nhấp đúp để đặt lại"
   },
   "footer": {
     "api_version": "Phiên bản CLI Proxy API",
