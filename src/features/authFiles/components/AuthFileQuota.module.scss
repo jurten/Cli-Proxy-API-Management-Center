@@ -78,6 +78,21 @@ button.quotaMessageAction {
   }
 }
 
+// Reset spends a limited grant: tint it amber and park it away from Refresh.
+// Out-ranks the global `[data-theme='dark'] .btn.btn-secondary` colours.
+.quotaResetCreditButton.quotaSpendResetButton:global(.btn.btn-secondary) {
+  margin-right: auto;
+  border-color: var(--warning-border);
+  background: var(--warning-bg);
+  color: var(--warning-text);
+
+  &:hover:not(:disabled) {
+    border-color: var(--amber-color);
+    background: color-mix(in srgb, var(--amber-color) 18%, transparent);
+    color: var(--warning-text);
+  }
+}
+
 /* ---------- 配额行（全 provider 通用） ---------- */
 
 .quotaRow {

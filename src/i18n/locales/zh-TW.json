@@ -448,6 +448,7 @@
     "prefix_proxy_saved_success": "已更新驗證檔案「{{name}}」",
     "quota_refresh_single": "重新整理配額",
     "quota_refresh_hint": "僅重新整理該驗證檔案的配額",
+    "quota_reset_hint": "消耗一次有限的重置次數來清除用量限制，這不是重新整理。",
     "quota_refresh_success": "已重新整理「{{name}}」的配額",
     "quota_refresh_failed": "重新整理「{{name}}」的配額失敗：{{message}}"
   },

@@ -13,7 +13,7 @@ import { getStatusFromError } from '@/utils/quota';
 import { getQuotaCacheKey } from '@/utils/quota/identity';
 import { isRuntimeOnlyAuthFile, type QuotaProviderType } from '@/features/authFiles/constants';
 import { Button } from '@/components/ui/Button';
-import { IconRefreshCw } from '@/components/ui/icons';
+import { IconRefreshCw, IconZap } from '@/components/ui/icons';
 import { bindQuotaClasses } from '@/features/quota/types';
 import { QUOTA_ADAPTERS, type QuotaCardState } from '@/features/quota/providers';
 import { hasClaudeUsageData } from '@/features/quota/providers/claude/data';
@@ -127,16 +127,16 @@ export function AuthFileQuotaSection(props: AuthFileQuotaSectionProps) {
         type="button"
         variant="secondary"
         size="sm"
-        className={styles.quotaResetCreditButton}
+        className={`${styles.quotaResetCreditButton} ${styles.quotaSpendResetButton}`}
         onClick={() => {
           if (!isRuntimeOnlyAuthFile(file)) resetQuota(file, adapter);
         }}
         disabled={!canUseResetQuota}
         loading={resettingQuota}
-        title={t('codex_quota.reset_button')}
+        title={t('auth_files.quota_reset_hint')}
         aria-label={t('codex_quota.reset_button')}
       >
-        {!resettingQuota && <IconRefreshCw size={14} />}
+        {!resettingQuota && <IconZap size={14} />}
         {t('codex_quota.reset_button')}
       </Button>
     ) : undefined;

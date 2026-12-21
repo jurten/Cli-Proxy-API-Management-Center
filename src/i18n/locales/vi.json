@@ -382,6 +382,7 @@
     "prefix_proxy_saved_success": "Đã cập nhật file xác thực \"{{name}}\" thành công",
     "quota_refresh_single": "Làm mới quota",
     "quota_refresh_hint": "Chỉ làm mới quota cho credential này",
+    "quota_reset_hint": "Dùng một lượt đặt lại có giới hạn để xoá giới hạn sử dụng. Đây không phải làm mới.",
     "quota_refresh_success": "Đã làm mới quota cho \"{{name}}\"",
     "quota_refresh_failed": "Không thể làm mới quota cho \"{{name}}\": {{message}}",
     "card_select": "Chọn credential {{name}}",

@@ -450,6 +450,7 @@
     "prefix_proxy_saved_success": "인증 파일 \"{{name}}\"을(를) 성공적으로 업데이트했습니다",
     "quota_refresh_single": "할당량 새로 고침",
     "quota_refresh_hint": "이 자격 증명의 할당량만 새로 고침합니다",
+    "quota_reset_hint": "제한된 초기화 횟수를 사용해 사용 한도를 해제합니다. 새로 고침이 아닙니다.",
     "quota_refresh_success": "\"{{name}}\"의 할당량을 새로 고쳤습니다",
     "quota_refresh_failed": "\"{{name}}\"의 할당량 새로 고침 실패: {{message}}"
   },
