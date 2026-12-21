@@ -7,7 +7,7 @@ import { ProviderArtwork } from '@/components/common/ProviderArtwork';
 
 import { useState, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
-import { IconChevronDown, IconRefreshCw } from '@/components/ui/icons';
+import { IconChevronDown, IconRefreshCw, IconZap } from '@/components/ui/icons';
 import type { ClaudeQuotaState, CodexQuotaState, ResolvedTheme } from '@/types';
 import { getQuotaDisplayName } from '@/utils/quota/identity';
 import {
@@ -229,25 +229,25 @@ export function QuotaCard(props: QuotaCardProps) {
           {entry.type === 'claude' && (
             <button
               type="button"
-              className={styles.actionPill}
+              className={`${styles.actionPill} ${styles.actionPillReset}`}
               disabled={claudeReset.blocked}
               onClick={claudeReset.openDialog}
               aria-haspopup="dialog"
-              title={t(`claude_reset.${claudeReset.buttonLabel}`)}
+              title={t('auth_files.quota_reset_hint')}
             >
-              <IconRefreshCw size={13} className={claudeReset.busy ? styles.spinning : undefined} />
+              <IconZap size={13} className={claudeReset.busy ? styles.pulsing : undefined} />
               {t(`claude_reset.${claudeReset.buttonLabel}`)}
             </button>
           )}
           {showReset && (
             <button
               type="button"
-              className={styles.actionPill}
+              className={`${styles.actionPill} ${styles.actionPillReset}`}
               onClick={onReset}
               disabled={!canRefresh || loading || resetting}
-              title={t('codex_quota.reset_button')}
+              title={t('auth_files.quota_reset_hint')}
             >
-              <IconRefreshCw size={13} className={resetting ? styles.spinning : undefined} />
+              <IconZap size={13} className={resetting ? styles.pulsing : undefined} />
               {t('codex_quota.reset_button')}
             </button>
           )}

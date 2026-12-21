@@ -322,16 +322,40 @@
   }
 }
 
+.actionPillReset {
+  // Reset spends a limited grant: tint it amber and park it away from Refresh.
+  margin-right: auto;
+  border-color: var(--warning-border);
+  background: var(--warning-bg);
+  color: var(--warning-text);
+}
+
 @media (hover: hover) and (pointer: fine) {
   .actionPill:hover:not(:disabled) {
     border-color: var(--border-hover);
     background: color-mix(in srgb, var(--bg-tertiary) 55%, transparent);
     color: var(--text-primary);
   }
+
+  .actionPillReset:hover:not(:disabled) {
+    border-color: var(--amber-color);
+    background: color-mix(in srgb, var(--amber-color) 18%, transparent);
+    color: var(--warning-text);
+  }
 }
 
 .spinning {
   animation: quota-card-spin 0.8s linear infinite;
+}
+
+.pulsing {
+  animation: quota-card-pulse 0.9s ease-in-out infinite;
+}
+
+@keyframes quota-card-pulse {
+  50% {
+    opacity: 0.35;
+  }
 }
 
 @keyframes quota-card-spin {
@@ -357,7 +381,8 @@
   .cardEnter,
   .skeletonLabel,
   .skeletonTrack,
-  .spinning {
+  .spinning,
+  .pulsing {
     animation: none;
   }
 }

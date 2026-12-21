@@ -450,6 +450,7 @@
     "prefix_proxy_saved_success": "“{{name}}” Kimlik Dosyası Başarıyla Güncellendi",
     "quota_refresh_single": "Kotayı Yenile",
     "quota_refresh_hint": "Yalnızca Bu Kimlik Bilgisinin Kotasını Yenile",
+    "quota_reset_hint": "Kullanım sınırlarını temizlemek için sınırlı bir sıfırlama hakkı harcar. Bu bir yenileme değildir.",
     "quota_refresh_success": "“{{name}}” için Kota Yenilendi",
     "quota_refresh_failed": "“{{name}}” için Kota Yenilenemedi: {{message}}"
   },
