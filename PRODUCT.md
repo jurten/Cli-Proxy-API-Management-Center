@@ -15,3 +15,11 @@ With the `cpa-usage-statistics` plugin, the overview answers three questions in 
 - Amounts are equivalent API cost. Always say so, and never present them as a bill.
 - Hours without recorded history are blank, not zero, and periods without full history have no comparison.
 - Highlight a reset only when a window is used up or will run out early. Reset lists are read on request.
+
+## Higgsfield
+
+The tailnet dashboard proxy can add Higgsfield credits at `/host/higgsfield`. Other gateways answer 404 and the section stays hidden.
+
+- Show credits, never a money amount: their price depends on the plan.
+- Use is spending less refunds. Grants and deductions are plan renewals and do not count.
+- Never show the account's email.
