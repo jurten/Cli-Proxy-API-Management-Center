@@ -12,6 +12,8 @@ export interface SchedulerReading {
   week: SchedulerWindow;
   /** When the scheduler last saw this account's quota, if known. */
   observedAtMs: number | null;
+  /** Manual resets left as of the last background read; Codex only. */
+  resetCredits: number | null;
 }
 
 /** Readings keyed by auth index (Claude) and by auth id (Codex). */
@@ -35,6 +37,7 @@ type RawStatus = {
     long_window?: RawWindow;
     cache_age_seconds?: number;
     quota_observed_seconds_ago?: number;
+    reset_credits_available_count?: number;
   }>;
   claude_accounts?: Array<{
     auth_index?: string;
@@ -77,15 +80,18 @@ export function parseSchedulerStatus(raw: unknown, now = Date.now()): SchedulerQ
       fiveHour: toWindow(account.five_hour, now),
       week: toWindow(account.long_window, now),
       observedAtMs: time(account.observed_at),
+      resetCredits: null,
     });
   }
   for (const account of status.accounts ?? []) {
     if (!account.auth_id) continue;
     const age = account.quota_observed_seconds_ago ?? account.cache_age_seconds;
+    const credits = account.reset_credits_available_count;
     byId.set(account.auth_id, {
       fiveHour: toWindow(account.five_hour, now),
       week: toWindow(account.long_window, now),
       observedAtMs: typeof age === 'number' && age >= 0 ? generated - age * 1000 : null,
+      resetCredits: typeof credits === 'number' && credits >= 0 ? credits : null,
     });
   }
   return { byIndex, byId };

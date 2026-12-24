@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useCallback, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
@@ -14,10 +14,13 @@ import { useAuthStore } from '@/stores';
 import { useHeaderRefresh } from '@/hooks/useHeaderRefresh';
 import { formatCompactNumber, formatDateValue, formatPercent } from '@/utils/format';
 import { useDashboardOverview } from './hooks/useDashboardOverview';
+import { useSchedulerQuota } from './hooks/useSchedulerQuota';
+import { useUsageOverview } from './hooks/useUsageOverview';
 import { AccountQuota } from './components/AccountQuota';
 import { Meter } from './components/Meter';
 import { Sparkline } from './components/Sparkline';
 import { ThroughputChart } from './components/ThroughputChart';
+import { UsageDashboard } from './components/UsageDashboard';
 import { useRevealGroup, useRevealOnScroll } from '@/hooks/motion';
 import { providerLabel, splitWindowMinutes, toneForSuccessRate } from './utils';
 import styles from './dashboard.module.scss';
@@ -31,6 +34,7 @@ export function DashboardPage() {
   const { t, i18n } = useTranslation();
   const serverVersion = useAuthStore((state) => state.serverVersion);
   const serverBuildDate = useAuthStore((state) => state.serverBuildDate);
+  const apiBase = useAuthStore((state) => state.apiBase);
 
   const {
     connectionStatus,
@@ -45,7 +49,21 @@ export function DashboardPage() {
     refresh,
   } = useDashboardOverview();
 
-  useHeaderRefresh(refresh, connected);
+  const { scheduler, reload: reloadScheduler } = useSchedulerQuota(connected, apiBase, authFiles);
+  const {
+    data: usage,
+    loading: usageLoading,
+    stale,
+    reload,
+  } = useUsageOverview(connected, apiBase);
+  const refreshAll = useCallback(async () => {
+    await Promise.allSettled([refresh(), reload()]);
+  }, [refresh, reload]);
+  const observeQuota = useCallback(async () => {
+    await Promise.allSettled([reload(true), reloadScheduler()]);
+  }, [reload, reloadScheduler]);
+
+  useHeaderRefresh(refreshAll, connected);
 
   const statsRef = useRevealGroup<HTMLElement>(0.12);
   const trafficRef = useRevealOnScroll<HTMLElement>();
@@ -205,6 +223,29 @@ export function DashboardPage() {
         </div>
       )}
 
+      {usage ? (
+        <UsageDashboard
+          data={usage}
+          files={authFiles}
+          scheduler={scheduler}
+          connected={connected}
+          stale={stale}
+          onObserve={observeQuota}
+        />
+      ) : connected && usageLoading ? (
+        <p role="status" className={styles.muted}>
+          {t('common.loading')}
+        </p>
+      ) : (
+        <AccountQuota
+          files={authFiles}
+          error={authError}
+          connected={connected}
+          scheduler={scheduler}
+          onRefresh={reloadScheduler}
+        />
+      )}
+
       {/* ---------- KPI ---------- */}
       <section className={styles.statsRow} ref={statsRef} aria-label={t('dashboard.stats_aria')}>
         {statTiles.map((tile) => (
@@ -225,8 +266,6 @@ export function DashboardPage() {
           </article>
         ))}
       </section>
-
-      <AccountQuota files={authFiles} error={authError} connected={connected} />
 
       {/* ---------- Traffic ---------- */}
       <section className={styles.section} ref={trafficRef}>

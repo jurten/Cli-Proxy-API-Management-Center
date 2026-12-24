@@ -1,12 +1,12 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/Button';
 import { isRuntimeOnlyAuthFile } from '@/features/authFiles/constants';
 import { useQuotaBatchLoader } from '@/features/quota/hooks/useQuotaBatchLoader';
 import { classifyQuotaFiles } from '@/features/quota/logic';
-import { useAuthStore, useQuotaStore } from '@/stores';
-import { schedulerQuotaApi, type SchedulerQuota } from '@/services/api/schedulerQuota';
+import { useQuotaStore } from '@/stores';
+import type { SchedulerQuota } from '@/services/api/schedulerQuota';
 import type { AuthFileItem } from '@/types';
 import { pickBalance, type Balance as BalanceValue } from '../remaining';
 import { getQuotaCacheKey } from '@/utils/quota/identity';
@@ -49,30 +49,22 @@ function Balance({ balance }: { balance: BalanceValue }) {
   );
 }
 
-type Props = { files: AuthFileItem[] | null; error: boolean; connected: boolean };
+type Props = {
+  files: AuthFileItem[] | null;
+  error: boolean;
+  connected: boolean;
+  scheduler: SchedulerQuota | null;
+  onRefresh: () => Promise<void>;
+};
 
-export function AccountQuota({ files, error, connected }: Props) {
+/** Remaining quota only: shown when the usage plugin cannot supply pace and spending. */
+export function AccountQuota({ files, error, connected, scheduler, onRefresh }: Props) {
   const { t } = useTranslation();
   const claude = useQuotaStore((state) => state.claudeQuota);
   const codex = useQuotaStore((state) => state.codexQuota);
   const { batchLoading, loadQuota } = useQuotaBatchLoader();
-  const apiBase = useAuthStore((state) => state.apiBase);
-  const [scheduler, setScheduler] = useState<SchedulerQuota | null>(null);
   const [now, setNow] = useState(Date.now);
 
-  const loadScheduler = useCallback(async () => {
-    if (!connected || !apiBase) return setScheduler(null);
-    try {
-      setScheduler(await schedulerQuotaApi.status(apiBase));
-    } catch {
-      // Scheduler plugin missing or disabled: fall back to the panel's own cache.
-      setScheduler(null);
-    }
-  }, [connected, apiBase]);
-
-  useEffect(() => {
-    void loadScheduler();
-  }, [loadScheduler, files]);
   const targets = useMemo(
     () =>
       classifyQuotaFiles(files ?? []).filter(
@@ -127,7 +119,7 @@ export function AccountQuota({ files, error, connected }: Props) {
           variant="secondary"
           disabled={!connected || !targets.length}
           loading={batchLoading}
-          onClick={() => void Promise.allSettled([loadQuota(targets), loadScheduler()])}
+          onClick={() => void Promise.allSettled([loadQuota(targets), onRefresh()])}
         >
           {t('auth_files.quota_refresh_single')}
         </Button>
