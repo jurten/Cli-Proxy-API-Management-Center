@@ -22,4 +22,6 @@ The tailnet dashboard proxy can add Higgsfield credits at `/host/higgsfield`. Ot
 
 - Show credits, never a money amount: their price depends on the plan.
 - Use is spending less refunds. Grants and deductions are plan renewals and do not count.
+- Its plan month is a row in the quota and pace list, read like a Claude or Codex window. Higgsfield reports no reset date: it is one month after the last "Subscription Credits" grant.
+- The used share is spent credits over spent plus remaining, so top-ups count as available.
 - Never show the account's email.

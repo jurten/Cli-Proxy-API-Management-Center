@@ -1,18 +1,28 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useNow } from '@/hooks/useNow';
 import { InfoTip } from '@/components/ui/Tooltip';
 import type { HiggsfieldAccount } from '@/services/api/higgsfield';
 import { summarizeCredits, type CreditUse } from '../higgsfield';
+import { DAY_MS } from '@/utils/time/durations';
 import { formatShare } from '../usageFormat';
 import page from '../dashboard.module.scss';
+import { HiggsfieldQuota } from './HiggsfieldQuota';
 import styles from './Usage.module.scss';
 
 const ROWS = 8;
 
-type Props = { data: HiggsfieldAccount | null; failed: boolean; timeZone?: string };
+type Props = {
+  data: HiggsfieldAccount | null;
+  failed: boolean;
+  timeZone?: string;
+  /** Show the quota here when the page has no quota and pace list to hold it. */
+  showQuota?: boolean;
+};
 
-export function HiggsfieldCredits({ data, failed, timeZone }: Props) {
+export function HiggsfieldCredits({ data, failed, timeZone, showQuota = false }: Props) {
   const { t, i18n } = useTranslation();
+  const now = useNow();
   const language = i18n.language;
   const zone = timeZone ?? (Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC');
   const summary = useMemo(() => data && summarizeCredits(data, zone), [data, zone]);
@@ -30,6 +40,11 @@ export function HiggsfieldCredits({ data, failed, timeZone }: Props) {
       hourCycle: 'h23',
       timeZone: zone,
     });
+  const date = (atMs: number) =>
+    new Date(atMs).toLocaleDateString(language, { day: 'numeric', month: 'short', timeZone: zone });
+  const cycle = summary?.cycle;
+  const daysLeft =
+    data && cycle ? (cycle.resetAtMs - Math.max(now, data.generatedAtMs)) / DAY_MS : 0;
   const plan = data?.plan ? data.plan[0].toUpperCase() + data.plan.slice(1) : '';
   const tiles =
     data && summary
@@ -45,23 +60,26 @@ export function HiggsfieldCredits({ data, failed, timeZone }: Props) {
             note: generations(summary.today),
           },
           {
-            label: t('dashboard.usage_week'),
-            value: credits(summary.last7Days.credits),
-            note: generations(summary.last7Days),
+            label: t('dashboard.higgsfield_rate'),
+            value: credits(Math.max(0, summary.last7Days.credits) / 7),
+            note:
+              daysLeft >= 1 && data.credits > 0
+                ? t('dashboard.higgsfield_rate_lasts', { value: credits(data.credits / daysLeft) })
+                : generations(summary.last7Days),
           },
-          {
-            label: t('dashboard.usage_month'),
-            value: credits(summary.month.credits),
-            note: summary.monthComplete
-              ? generations(summary.month)
-              : t('dashboard.higgsfield_since', {
-                  date: new Date(data.historyFromMs).toLocaleDateString(language, {
-                    day: 'numeric',
-                    month: 'short',
-                    timeZone: zone,
-                  }),
-                }),
-          },
+          cycle
+            ? {
+                label: t('dashboard.higgsfield_cycle'),
+                value: credits(cycle.credits),
+                note: t('dashboard.higgsfield_since', { date: date(cycle.startMs) }),
+              }
+            : {
+                label: t('dashboard.usage_month'),
+                value: credits(summary.month.credits),
+                note: summary.monthComplete
+                  ? generations(summary.month)
+                  : t('dashboard.higgsfield_since', { date: date(data.historyFromMs) }),
+              },
         ]
       : [];
 
@@ -78,6 +96,11 @@ export function HiggsfieldCredits({ data, failed, timeZone }: Props) {
             : t('dashboard.higgsfield_error')}
         </span>
       </div>
+      {data && showQuota && (
+        <ul className={styles.accountList}>
+          <HiggsfieldQuota data={data} failed={failed} timeZone={zone} />
+        </ul>
+      )}
       {tiles.length > 0 && (
         <div className={page.statsRow}>
           {tiles.map((tile) => (

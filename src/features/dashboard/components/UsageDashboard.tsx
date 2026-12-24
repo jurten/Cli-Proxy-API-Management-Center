@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { InfoTip } from '@/components/ui/Tooltip';
 import type { SchedulerQuota } from '@/services/api/schedulerQuota';
@@ -23,10 +23,19 @@ type Props = {
   connected: boolean;
   stale: boolean;
   onObserve: () => Promise<void>;
+  extraQuota?: ReactNode;
 };
 
 /** Money first, then whether the quota will last, then where and when it went. */
-export function UsageDashboard({ data, files, scheduler, connected, stale, onObserve }: Props) {
+export function UsageDashboard({
+  data,
+  files,
+  scheduler,
+  connected,
+  stale,
+  onObserve,
+  extraQuota,
+}: Props) {
   const { t, i18n } = useTranslation();
   const [metric, setMetric] = useState<UsageMetric>('usd');
   const { tokens, priceCoverage } = data.last7Days;
@@ -66,6 +75,7 @@ export function UsageDashboard({ data, files, scheduler, connected, stale, onObs
           scheduler={scheduler}
           connected={connected}
           onObserve={onObserve}
+          extra={extraQuota}
         />
       )}
 
