@@ -40,10 +40,21 @@ export function formatSpan(ms: number, t: TFunction): string {
   return t('dashboard.window_hm', { hours, minutes });
 }
 
-/** Weekday and time; a quota window never reaches further than a week. */
+/** Weekday and time, for windows of up to a week. */
 export const formatMoment = (atMs: number, language: string, timeZone: string): string =>
   new Date(atMs).toLocaleString(language, {
     weekday: 'short',
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+    timeZone,
+  });
+
+/** Date and time, for longer windows. */
+export const formatDatedMoment = (atMs: number, language: string, timeZone: string): string =>
+  new Date(atMs).toLocaleString(language, {
+    day: 'numeric',
+    month: 'short',
     hour: '2-digit',
     minute: '2-digit',
     hourCycle: 'h23',

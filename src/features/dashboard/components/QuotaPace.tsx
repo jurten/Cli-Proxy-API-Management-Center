@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useMemo, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/Button';
@@ -12,114 +12,13 @@ import type { AuthFileItem } from '@/types';
 import { normalizeAuthIndex } from '@/utils/authIndex';
 import { DAY_MS } from '@/utils/time/durations';
 import { providerIdOfAuthFile } from '../hooks/useDashboardOverview';
-import { fullWindowUsd, paceOf, type Pace, type PaceState } from '../pace';
-import { formatMoment, formatShare, formatSpan, formatUsd } from '../usageFormat';
+import { fullWindowUsd, paceOf } from '../pace';
+import { formatUsd } from '../usageFormat';
 import { providerLabel } from '../utils';
 import page from '../dashboard.module.scss';
 import { ClaudeResetAction, CodexResetAction } from './QuotaResetAction';
+import { QuotaWindow } from './QuotaWindow';
 import styles from './Usage.module.scss';
-
-const GLYPHS: Record<PaceState, string> = {
-  fast: '↑',
-  exhausted: '×',
-  steady: '→',
-  slow: '↓',
-  early: '·',
-  idle: '·',
-  unknown: '·',
-};
-
-function WindowRow({
-  window,
-  pace,
-  timeZone,
-}: {
-  window: UsageWindow;
-  pace: Pace;
-  timeZone: string;
-}) {
-  const { t, i18n } = useTranslation();
-  const now = useNow();
-  const language = i18n.language;
-  const { state, used, elapsed, projected, recentProjected, runsOutAtMs, resetAtMs } = pace;
-  const label = t(window.windowMs > DAY_MS ? 'dashboard.pace_week' : 'dashboard.pace_short');
-  const share = (value: number) => formatShare(value, language);
-  const total = fullWindowUsd(window);
-
-  let detail: string | null = null;
-  if (state === 'fast' && runsOutAtMs !== null && resetAtMs !== null) {
-    detail = t('dashboard.pace_fast_detail', {
-      time: formatMoment(runsOutAtMs, language, timeZone),
-      duration: formatSpan(resetAtMs - runsOutAtMs, t),
-    });
-  } else if (state === 'steady' && projected !== null) {
-    detail = t('dashboard.pace_steady_detail', { percent: share(Math.min(100, projected)) });
-  } else if (state === 'slow' && projected !== null) {
-    detail = t('dashboard.pace_slow_detail', { percent: share(100 - projected) });
-  } else if (state === 'idle') {
-    detail = t('dashboard.pace_idle_detail');
-  }
-
-  return (
-    <li className={styles.window} data-pace={state}>
-      <span className={styles.windowLabel}>{label}</span>
-      <div className={styles.windowUse}>
-        <div
-          className={styles.track}
-          role="progressbar"
-          aria-label={t('dashboard.pace_used', { window: label })}
-          aria-valuemin={0}
-          aria-valuemax={100}
-          aria-valuenow={used === null ? undefined : Math.round(used)}
-        >
-          <span className={styles.fill} style={{ width: `${used ?? 0}%` }} />
-          {elapsed !== null && (
-            <span className={styles.marker} style={{ left: `${elapsed}%` }} aria-hidden="true" />
-          )}
-        </div>
-        {state !== 'unknown' && (
-          <span className={styles.note}>
-            {total === null
-              ? t('dashboard.pace_spent', { amount: formatUsd(window.usd, language) })
-              : t('dashboard.pace_spent_of', {
-                  amount: formatUsd(window.usd, language),
-                  total: formatUsd(total, language),
-                })}
-          </span>
-        )}
-      </div>
-      <strong className={styles.left}>
-        {used === null
-          ? '—'
-          : t('dashboard.pace_left', { percent: share(Math.max(0, 100 - used)) })}
-      </strong>
-      <div className={styles.verdict}>
-        <strong>
-          <span className={styles.glyph} aria-hidden="true">
-            {GLYPHS[state]}
-          </span>
-          {t(`dashboard.pace_${state}`)}
-        </strong>
-        {detail && <span>{detail}</span>}
-        {recentProjected !== null && (
-          <span className={styles.note}>
-            {t('dashboard.pace_recent', { percent: share(recentProjected) })}
-          </span>
-        )}
-      </div>
-      <div className={styles.resetTime}>
-        {resetAtMs !== null && state !== 'idle' && (
-          <>
-            <span>
-              {t('dashboard.pace_reset_in', { duration: formatSpan(resetAtMs - now, t) })}
-            </span>
-            <span className={styles.note}>{formatMoment(resetAtMs, language, timeZone)}</span>
-          </>
-        )}
-      </div>
-    </li>
-  );
-}
 
 type Props = {
   files: AuthFileItem[];
@@ -128,10 +27,12 @@ type Props = {
   connected: boolean;
   /** Reads quota again at the providers, then reloads the overview. */
   onObserve: () => Promise<void>;
+  /** Accounts that are not gateway credentials, as list items. */
+  extra?: ReactNode;
 };
 
-export function QuotaPace({ files, data, scheduler, connected, onObserve }: Props) {
-  const { t } = useTranslation();
+export function QuotaPace({ files, data, scheduler, connected, onObserve, extra }: Props) {
+  const { t, i18n } = useTranslation();
   const now = useNow();
   const { batchLoading, loadQuota } = useQuotaBatchLoader();
 
@@ -166,6 +67,13 @@ export function QuotaPace({ files, data, scheduler, connected, onObserve }: Prop
     });
   }, [files, targets, data, now, t]);
 
+  const spent = (window: UsageWindow) => {
+    const total = fullWindowUsd(window);
+    const amount = formatUsd(window.usd, i18n.language);
+    return total === null
+      ? t('dashboard.pace_spent', { amount })
+      : t('dashboard.pace_spent_of', { amount, total: formatUsd(total, i18n.language) });
+  };
   const settle = () => void onObserve();
 
   return (
@@ -187,7 +95,7 @@ export function QuotaPace({ files, data, scheduler, connected, onObserve }: Prop
           {t('auth_files.quota_refresh_single')}
         </Button>
       </div>
-      {rows.length === 0 ? (
+      {rows.length === 0 && !extra ? (
         <p className={page.muted}>{t('dashboard.health_empty')}</p>
       ) : (
         <ul className={styles.accountList}>
@@ -230,9 +138,12 @@ export function QuotaPace({ files, data, scheduler, connected, onObserve }: Prop
                 {windows.length > 0 ? (
                   <ul className={styles.windows}>
                     {windows.map(({ window, pace }) => (
-                      <WindowRow
+                      <QuotaWindow
                         key={window.windowMs}
-                        window={window}
+                        label={t(
+                          window.windowMs > DAY_MS ? 'dashboard.pace_week' : 'dashboard.pace_short'
+                        )}
+                        spent={spent(window)}
                         pace={pace}
                         timeZone={data.timeZone}
                       />
@@ -244,6 +155,7 @@ export function QuotaPace({ files, data, scheduler, connected, onObserve }: Prop
               </li>
             );
           })}
+          {extra}
         </ul>
       )}
     </section>

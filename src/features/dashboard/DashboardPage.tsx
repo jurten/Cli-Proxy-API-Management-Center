@@ -19,6 +19,7 @@ import { useSchedulerQuota } from './hooks/useSchedulerQuota';
 import { useUsageOverview } from './hooks/useUsageOverview';
 import { AccountQuota } from './components/AccountQuota';
 import { HiggsfieldCredits } from './components/HiggsfieldCredits';
+import { HiggsfieldQuota } from './components/HiggsfieldQuota';
 import { Meter } from './components/Meter';
 import { Sparkline } from './components/Sparkline';
 import { ThroughputChart } from './components/ThroughputChart';
@@ -235,6 +236,15 @@ export function DashboardPage() {
           connected={connected}
           stale={stale}
           onObserve={observeQuota}
+          extraQuota={
+            higgsfield.data && (
+              <HiggsfieldQuota
+                data={higgsfield.data}
+                failed={higgsfield.failed}
+                timeZone={usage.timeZone}
+              />
+            )
+          }
         />
       ) : connected && usageLoading ? (
         <p role="status" className={styles.muted}>
@@ -250,7 +260,12 @@ export function DashboardPage() {
         />
       )}
 
-      <HiggsfieldCredits data={higgsfield.data} failed={higgsfield.failed} />
+      <HiggsfieldCredits
+        data={higgsfield.data}
+        failed={higgsfield.failed}
+        timeZone={usage?.timeZone}
+        showQuota={!usage || !authFiles}
+      />
 
       {/* ---------- KPI ---------- */}
       <section className={styles.statsRow} ref={statsRef} aria-label={t('dashboard.stats_aria')}>
