@@ -14,9 +14,11 @@ import { useAuthStore } from '@/stores';
 import { useHeaderRefresh } from '@/hooks/useHeaderRefresh';
 import { formatCompactNumber, formatDateValue, formatPercent } from '@/utils/format';
 import { useDashboardOverview } from './hooks/useDashboardOverview';
+import { useHiggsfield } from './hooks/useHiggsfield';
 import { useSchedulerQuota } from './hooks/useSchedulerQuota';
 import { useUsageOverview } from './hooks/useUsageOverview';
 import { AccountQuota } from './components/AccountQuota';
+import { HiggsfieldCredits } from './components/HiggsfieldCredits';
 import { Meter } from './components/Meter';
 import { Sparkline } from './components/Sparkline';
 import { ThroughputChart } from './components/ThroughputChart';
@@ -56,9 +58,11 @@ export function DashboardPage() {
     stale,
     reload,
   } = useUsageOverview(connected, apiBase);
+  const higgsfield = useHiggsfield(connected, apiBase);
+  const reloadHiggsfield = higgsfield.reload;
   const refreshAll = useCallback(async () => {
-    await Promise.allSettled([refresh(), reload()]);
-  }, [refresh, reload]);
+    await Promise.allSettled([refresh(), reload(), reloadHiggsfield()]);
+  }, [refresh, reload, reloadHiggsfield]);
   const observeQuota = useCallback(async () => {
     await Promise.allSettled([reload(true), reloadScheduler()]);
   }, [reload, reloadScheduler]);
@@ -245,6 +249,8 @@ export function DashboardPage() {
           onRefresh={reloadScheduler}
         />
       )}
+
+      <HiggsfieldCredits data={higgsfield.data} failed={higgsfield.failed} />
 
       {/* ---------- KPI ---------- */}
       <section className={styles.statsRow} ref={statsRef} aria-label={t('dashboard.stats_aria')}>
